@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LeetCode 72 编辑距离：通过二维 DP 表格、字符下标对照与 Java 代码同步高亮，逐步理解删除、插入、替换的状态转移。">
+  <title>LeetCode 72 编辑距离 · 动态规划交互演示</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3eee4;
+      --paper-light: #fbf8f1;
+      --paper-deep: #ebe3d5;
+      --ink: #292923;
+      --muted: #777267;
+      --line: #ded5c7;
+      --terracotta: #c76c4e;
+      --terracotta-dark: #a74e37;
+      --terracotta-soft: #f5e2d8;
+      --olive: #65745c;
+      --olive-soft: #e8ecdf;
+      --ochre: #9d7536;
+      --ochre-soft: #f4ebd6;
+      --shadow: 0 18px 42px #382a1712;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 86% 0%, #fffaf0 0, transparent 34rem),
+        linear-gradient(135deg, #f7f3eb, var(--paper) 60%, var(--paper-deep));
+      color: var(--ink);
+      font: 15px/1.65 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .hero {
+      padding: 26px 30px;
+      border: 1px solid #dfcfc0;
+      border-radius: 17px;
+      background: linear-gradient(120deg, var(--paper-light), #eee6d9);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      margin-bottom: 10px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--terracotta-dark);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+    }
+
+    .eyebrow::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--terracotta);
+      content: "";
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fffdf8;
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+      transition: border-color .16s ease, color .16s ease, background .16s ease;
+    }
+
+    .back-link:hover {
+      border-color: #c9a58f;
+      background: #fffaf2;
+      color: var(--terracotta-dark);
+    }
+
+    h1, h2, h3 {
+      font-family: Georgia, "Noto Serif SC", "Songti SC", serif;
+      color: var(--ink);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(26px, 3.6vw, 36px);
+      line-height: 1.25;
+      letter-spacing: -.02em;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      line-height: 1.35;
+    }
+
+    p { margin: 8px 0; }
+
+    .muted { color: var(--muted); }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .panel {
+      margin: 16px 0;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--paper-light);
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .layout .panel { margin: 0; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+      margin: 12px 0 14px;
+    }
+
+    .controls label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input, button {
+      font: inherit;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 12px;
+    }
+
+    input[type="text"],
+    .controls input:not([type="range"]) {
+      width: 148px;
+      background: #fffdf8;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--paper-deep);
+      color: var(--ink);
+      font-weight: 600;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #e5dccb;
+      border-color: #cbbda6;
+    }
+
+    button.primary {
+      background: var(--terracotta);
+      color: #fffaf2;
+      border-color: var(--terracotta-dark);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--terracotta-dark);
+    }
+
+    button:disabled {
+      opacity: .42;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--terracotta);
+      outline-offset: 2px;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0 6px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      accent-color: var(--terracotta);
+      cursor: pointer;
+    }
+
+    #progress {
+      margin: 0;
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f5efe4;
+      color: #4f5d47;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .definition-note {
+      margin: 10px 0 0;
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--olive);
+      border-radius: 9px;
+      background: #f6f1e8;
+      font-size: 14px;
+    }
+
+    .key-hint {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .scroll {
+      overflow: auto;
+      padding: 4px 2px;
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 5px;
+      margin: 0 auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      min-width: 48px;
+      height: 46px;
+      padding: 2px 4px;
+      text-align: center;
+      vertical-align: middle;
+      border-radius: 7px;
+    }
+
+    th {
+      background: #efe7d9;
+      border: 1px solid #dfd5c4;
+      color: #544f45;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.2;
+    }
+
+    th small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    td {
+      background: #f9f6f0;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-weight: 700;
+      transition: background .15s ease, border-color .15s ease;
+    }
+
+    td.pending {
+      background: #f5f0e7;
+      color: #a89f91;
+      font-weight: 500;
+    }
+
+    td.init {
+      background: #ebe3d5;
+      border-color: #d6cbb7;
+      color: #4e493f;
+    }
+
+    td.init.pending {
+      color: #9b9182;
+      font-weight: 500;
+    }
+
+    td.del {
+      background: var(--olive-soft);
+      border: 2px solid var(--olive);
+      color: #35452e;
+    }
+
+    td.ins {
+      background: var(--ochre-soft);
+      border: 2px dashed var(--ochre);
+      color: #6a4c1b;
+    }
+
+    td.rep {
+      background: var(--terracotta-soft);
+      border: 2px solid #b96649;
+      color: #823721;
+    }
+
+    td.active {
+      background: var(--terracotta);
+      border: 2px solid var(--terracotta-dark);
+      color: #fffaf2;
+      box-shadow: 0 3px 10px #a74e3730;
+    }
+
+    .cell-val {
+      display: block;
+      font-size: 15px;
+      line-height: 1.15;
+    }
+
+    .cell-tag {
+      display: block;
+      margin-top: 2px;
+      font-size: 10px;
+      line-height: 1.1;
+      font-weight: 700;
+      opacity: .92;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin: 12px 0 14px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f6f1e8;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex: none;
+    }
+
+    .swatch.active {
+      background: var(--terracotta);
+      border: 2px solid var(--terracotta-dark);
+    }
+
+    .swatch.del {
+      background: var(--olive-soft);
+      border: 2px solid var(--olive);
+    }
+
+    .swatch.ins {
+      background: var(--ochre-soft);
+      border: 2px dashed var(--ochre);
+    }
+
+    .swatch.rep {
+      background: var(--terracotta-soft);
+      border: 2px solid #b96649;
+    }
+
+    .swatch.init {
+      background: #ebe3d5;
+      border: 1px solid #d6cbb7;
+    }
+
+    .chars-group {
+      margin: 10px 0;
+    }
+
+    .chars-label {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .chars {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .char {
+      min-width: 38px;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f6f1e8;
+      color: var(--ink);
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-weight: 700;
+    }
+
+    .char.on {
+      background: var(--terracotta);
+      border-color: var(--terracotta-dark);
+      color: #fffaf2;
+    }
+
+    .char small {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: .75;
+    }
+
+    .char-empty {
+      display: inline-block;
+      padding: 5px 10px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .sub-heading {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .explain-box {
+      padding: 14px 15px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--terracotta);
+      border-radius: 10px;
+      background: #f6f1e8;
+      min-height: 120px;
+    }
+
+    .explain-box p:first-child { margin-top: 0; }
+    .explain-box p:last-child { margin-bottom: 0; }
+
+    .result-title {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: var(--terracotta-dark);
+    }
+
+    .op {
+      margin: 8px 0;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--paper-light);
+    }
+
+    .op.op-del { border-left: 3px solid var(--olive); }
+    .op.op-ins { border-left: 3px dashed var(--ochre); }
+    .op.op-rep { border-left: 3px solid #b96649; }
+
+    .op.best {
+      border-color: var(--olive);
+      background: var(--olive-soft);
+    }
+
+    .best-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--olive);
+      color: #fffaf2;
+      font-size: 11px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .step-summary {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--terracotta-soft);
+      color: var(--terracotta-dark);
+      font-weight: 700;
+    }
+
+    pre {
+      margin: 0;
+      overflow: auto;
+      background: #292923;
+      border: 1px solid #3c3c34;
+      color: #f3eee4;
+      border-radius: 11px;
+      padding: 12px 0;
+      font: 12.5px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .line {
+      display: block;
+      padding: 0 12px;
+      white-space: pre;
+      min-width: max-content;
+    }
+
+    .line.on {
+      background: #46513f;
+      border-left: 3px solid var(--terracotta);
+      padding-left: 9px;
+    }
+
+    .num {
+      color: #a8a092;
+      display: inline-block;
+      width: 28px;
+      user-select: none;
+    }
+
+    code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #eee7da;
+      color: #46533e;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .92em;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .formula-card {
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--olive);
+      border-radius: 10px;
+      background: #f6f1e8;
+    }
+
+    .formula-card.accent {
+      border-left-color: var(--terracotta);
+    }
+
+    .formula-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .formula-card code {
+      display: inline-block;
+      margin: 2px 0;
+      background: #fbf8f1;
+      border: 1px solid var(--line);
+      padding: 3px 7px;
+      word-break: break-word;
+    }
+
+    .formula-card p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      main { padding: 16px 12px 36px; }
+      .hero { padding: 20px 18px; }
+      .panel { padding: 15px; }
+      .controls input:not([type="range"]) { width: 126px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div class="hero-top">
+        <div class="eyebrow">动态规划 · 交互演示</div>
+        <a class="back-link" href="../../index.html">← 返回题目索引</a>
+      </div>
+      <h1>72. 编辑距离</h1>
+      <p class="subtitle">LeetCode 72 · Java 二维动态规划 · <code>charAt(i-1)</code> / <code>charAt(j-1)</code> 下标对应与三方向状态转移</p>
+    </header>
+
+    <section class="panel" aria-labelledby="control-heading">
+      <h2 id="control-heading">1. 输入与控制</h2>
+      <div class="controls">
+        <label>word1 <input id="a" type="text" value="horse" maxlength="16" autocomplete="off"></label>
+        <label>word2 <input id="b" type="text" value="ros" maxlength="16" autocomplete="off"></label>
+        <button type="button" id="reset">重新开始</button>
+        <button type="button" id="prev">上一步</button>
+        <button type="button" class="primary" id="next">下一步 →</button>
+        <button type="button" id="play">自动播放</button>
+        <button type="button" id="end">查看结果</button>
+      </div>
+      <div class="range-row">
+        <input id="range" type="range" min="0" value="0" aria-label="步骤进度">
+        <p id="progress"></p>
+      </div>
+      <p class="definition-note"><code>dp[i][j]</code> 表示 <code>word1</code> 前 <code>i</code> 个字符变成 <code>word2</code> 前 <code>j</code> 个字符的最少操作次数。第 <code>0</code> 行和第 <code>0</code> 列对应空字符串 <code>∅</code>。</p>
+      <p class="key-hint">提示：修改 <code>word1</code> 或 <code>word2</code>（最多 16 个字符，支持空字符串）会立即重建 DP 表；焦点不在输入框时可用键盘左右方向键单步切换。</p>
+    </section>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="table-heading">
+        <h2 id="table-heading">2. DP 表格</h2>
+        <div class="scroll" id="table"></div>
+        <div class="legend" aria-label="表格颜色与方向图例">
+          <span class="legend-item"><i class="swatch active" aria-hidden="true"></i>当前格 <code>dp[i][j]</code></span>
+          <span class="legend-item"><i class="swatch del" aria-hidden="true"></i>↓删 删除 <code>dp[i-1][j]</code></span>
+          <span class="legend-item"><i class="swatch ins" aria-hidden="true"></i>→插 插入 <code>dp[i][j-1]</code></span>
+          <span class="legend-item"><i class="swatch rep" aria-hidden="true"></i>↘替/匹 替换或匹配 <code>dp[i-1][j-1]</code></span>
+          <span class="legend-item"><i class="swatch init" aria-hidden="true"></i>空串边界</span>
+        </div>
+        <div id="chars"></div>
+        <h2 class="sub-heading" id="explain-heading">3. 当前步骤解释</h2>
+        <div id="explain" class="explain-box" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="code-heading">
+        <h2 id="code-heading">4. Java 代码同步高亮</h2>
+        <pre id="code"></pre>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="formula-heading">
+      <h2 id="formula-heading">5. 记忆公式</h2>
+      <div class="formula-grid">
+        <div class="formula-card">
+          <strong>空字符串边界</strong>
+          <code>dp[i][0] = i; dp[0][j] = j;</code>
+          <p>变成空串需逐个删除；从空串构造目标前缀需逐个插入。</p>
+        </div>
+        <div class="formula-card">
+          <strong>字符相同（直接继承左上）</strong>
+          <code>dp[i][j] = dp[i-1][j-1];</code>
+          <p><code>word1.charAt(i-1) == word2.charAt(j-1)</code> 时无需额外编辑操作。</p>
+        </div>
+        <div class="formula-card accent">
+          <strong>字符不同（三方向取最小 + 1）</strong>
+          <code>dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);</code>
+          <p>依次对应上方删除、左方插入与左上替换三种编辑操作。</p>
+        </div>
+      </div>
+      <p class="footer-note">时间复杂度 O(mn)，空间复杂度 O(mn)（非空输入；按完整表尺寸精确为 O((m+1)(n+1))，采用一维滚动数组可将空间优化至 O(min(m, n))）。</p>
+    </section>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c]));
+
+    const code = `class Solution {
+    public int minDistance(String word1, String word2) {
+        int m = word1.length();
+        int n = word2.length();
+        int[][] dp = new int[m+1][n+1];
+        // 初始化第一列：删除
+        for (int i=0; i<=m; i++) {
+            dp[i][0] = i;
+        }
+        // 初始化第一行：插入
+        for (int j=0; j<=n; j++) {
+            dp[0][j] = j;
+        }
+        for (int i=1; i<=m; i++) {
+            for (int j=1; j<=n; j++) {
+                if (word1.charAt(i-1)==word2.charAt(j-1)) {
+                    dp[i][j] = dp[i-1][j-1];
+                } else {
+                    dp[i][j] = Math.min(
+                        Math.min(dp[i-1][j]+1, // 删除
+                                 dp[i][j-1]+1),// 插入
+                        dp[i-1][j-1]+1);       // 替换
+                }
+            }
+        }
+        return dp[m][n];
+    }
+}`.split('\n');
+
+    let a, b, m, n, d, steps, k = 0, timer = null;
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      $('play').textContent = '自动播放';
+    }
+
+    function init() {
+      stop();
+      a = $('a').value;
+      b = $('b').value;
+      m = a.length;
+      n = b.length;
+      d = Array.from({ length: m + 1 }, () => Array(n + 1).fill(null));
+      steps = [{ type: 'start', lines: [5] }];
+      for (let i = 0; i <= m; i++) {
+        d[i][0] = i;
+        steps.push({ i, j: 0, type: 'col', lines: [7, 8] });
+      }
+      for (let j = 0; j <= n; j++) {
+        d[0][j] = j;
+        steps.push({ i: 0, j, type: 'row', lines: [11, 12] });
+      }
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const same = a[i - 1] === b[j - 1];
+          d[i][j] = same
+            ? d[i - 1][j - 1]
+            : 1 + Math.min(d[i - 1][j], d[i][j - 1], d[i - 1][j - 1]);
+          steps.push({
+            i,
+            j,
+            type: same ? 'same' : 'diff',
+            lines: same ? [14, 15, 16, 17] : [14, 15, 16, 18, 19, 20, 21, 22]
+          });
+        }
+      }
+      steps.push({ type: 'end', lines: [26] });
+      k = 0;
+      render();
+    }
+
+    function render() {
+      const s = steps[k];
+      const { i, j, type } = s;
+      const seen = new Set(
+        steps
+          .slice(1, k + 1)
+          .filter(x => x.i !== undefined)
+          .map(x => x.i + ',' + x.j)
+      );
+      const inner = type === 'same' || type === 'diff';
+
+      let h = '<table><thead><tr><th scope="col">i \\ j</th>' +
+        ['∅', ...b.split('')].map((c, x) => `<th scope="col">${esc(c)}<small>${x}</small></th>`).join('') +
+        '</tr></thead><tbody>';
+
+      for (let r = 0; r <= m; r++) {
+        h += `<tr><th scope="row">${esc(r ? a[r - 1] : '∅')}<small>${r}</small></th>`;
+        for (let c = 0; c <= n; c++) {
+          const isSeen = seen.has(r + ',' + c);
+          let cl = [r === 0 || c === 0 ? 'init' : '', isSeen ? '' : 'pending'].filter(Boolean).join(' ');
+          let tag = '';
+          if (inner) {
+            if (r === i - 1 && c === j - 1) {
+              cl = 'rep';
+              tag = type === 'same' ? '↘匹' : '↘替';
+            }
+            if (type === 'diff' && r === i - 1 && c === j) {
+              cl = 'del';
+              tag = '↓删';
+            }
+            if (type === 'diff' && r === i && c === j - 1) {
+              cl = 'ins';
+              tag = '→插';
+            }
+          }
+          if ((r === i && c === j) || (type === 'end' && r === m && c === n)) {
+            cl = 'active';
+            tag = type === 'end' ? '答案' : '';
+          }
+          const val = isSeen ? d[r][c] : '·';
+          h += `<td class="${cl}"><span class="cell-val">${val}</span>${tag ? `<span class="cell-tag">${tag}</span>` : ''}</td>`;
+        }
+        h += '</tr>';
+      }
+      $('table').innerHTML = h + '</tbody></table>';
+
+      $('code').innerHTML = code
+        .map((l, x) => `<span class="line ${s.lines.includes(x + 1) ? 'on' : ''}"><span class="num">${x + 1}</span>${esc(l)}</span>`)
+        .join('');
+
+      $('chars').innerHTML = [['word1', a, i], ['word2', b, j]]
+        .map(([name, w, pos]) => {
+          const items = w.length
+            ? w.split('').map((c, x) => `<span class="char ${inner && x === pos - 1 ? 'on' : ''}"><small>${x}</small>${esc(c)}</span>`).join('')
+            : '<span class="char-empty">∅（空字符串）</span>';
+          return `<div class="chars-group"><p class="chars-label">${name}（字符串真实下标）</p><div class="chars">${items}</div></div>`;
+        })
+        .join('');
+
+      let e = '';
+      if (type === 'start') {
+        e = '<p>创建 <code>dp[m+1][n+1]</code>，接下来依次初始化第 0 列与第 0 行的空串边界。</p>';
+      } else if (type === 'col') {
+        e = `<p><b>dp[${i}][0] = ${i}</b></p><p>将 <code>word1</code> 前 ${i} 个字符变成空字符串，需要删除 ${i} 次。</p>`;
+      } else if (type === 'row') {
+        e = `<p><b>dp[0][${j}] = ${j}</b></p><p>将空字符串变成 <code>word2</code> 前 ${j} 个字符，需要插入 ${j} 次。</p>`;
+      } else if (type === 'end') {
+        e = `<h3 class="result-title">最终结果：${d[m][n]}</h3><p>将 <code>"${esc(a)}"</code> 转换为 <code>"${esc(b)}"</code>，最少需要 <b>${d[m][n]}</b> 次编辑操作。</p>`;
+      } else {
+        e = `<p><b>计算 dp[${i}][${j}]</b></p>` +
+          `<p>前缀转换：<code>"${esc(a.slice(0, i))}"</code> → <code>"${esc(b.slice(0, j))}"</code></p>` +
+          `<p><code>word1.charAt(${i}-1) = '${esc(a[i - 1])}'</code><br><code>word2.charAt(${j}-1) = '${esc(b[j - 1])}'</code></p>`;
+        if (type === 'same') {
+          e += `<p>字符相同，不需要额外操作，直接继承左上角：</p>` +
+            `<div class="op op-rep best"><b>匹配：dp[${i}][${j}] = dp[${i - 1}][${j - 1}] = ${d[i][j]}</b><span class="best-badge">直接继承</span></div>`;
+        } else {
+          e += '<p>字符不同，比较三种操作：</p>';
+          for (const [name, cls, dir, r, c, desc] of [
+            ['删除', 'op-del', '↓', i - 1, j, `删除 word1 当前字符 '${esc(a[i - 1])}'`],
+            ['插入', 'op-ins', '→', i, j - 1, `插入 word2 当前字符 '${esc(b[j - 1])}'`],
+            ['替换', 'op-rep', '↘', i - 1, j - 1, `将 '${esc(a[i - 1])}' 替换为 '${esc(b[j - 1])}'`]
+          ]) {
+            const v = d[r][c] + 1;
+            const isBest = v === d[i][j];
+            e += `<div class="op ${cls} ${isBest ? 'best' : ''}"><b>${dir} ${name}：dp[${r}][${c}] + 1 = ${v}</b>${isBest ? '<span class="best-badge">最优</span>' : ''}<br><span class="muted">${desc}</span></div>`;
+          }
+          e += `<div class="step-summary">dp[${i}][${j}] = ${d[i][j]}</div>`;
+        }
+      }
+
+      $('explain').innerHTML = e;
+      $('progress').textContent = `步骤 ${k} / ${steps.length - 1}`;
+      $('range').max = steps.length - 1;
+      $('range').value = k;
+      $('prev').disabled = k === 0;
+      $('next').disabled = k === steps.length - 1;
+      if (k === steps.length - 1) stop();
+    }
+
+    $('reset').onclick = init;
+    $('a').oninput = init;
+    $('b').oninput = init;
+    $('prev').onclick = () => { stop(); k = Math.max(0, k - 1); render(); };
+    $('next').onclick = () => { stop(); k = Math.min(steps.length - 1, k + 1); render(); };
+    $('end').onclick = () => { stop(); k = steps.length - 1; render(); };
+    $('range').oninput = () => { stop(); k = +$('range').value; render(); };
+    $('play').onclick = () => {
+      if (timer) { stop(); return; }
+      if (k === steps.length - 1) k = 0;
+      $('play').textContent = '暂停';
+      timer = setInterval(() => { k++; render(); }, 750);
+      render();
+    };
+
+    document.addEventListener('keydown', e => {
+      const tag = document.activeElement?.tagName;
+      if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(tag)) return;
+      if (e.key === 'ArrowRight' && k < steps.length - 1) $('next').click();
+      if (e.key === 'ArrowLeft' && k > 0) $('prev').click();
+    });
+
+    init();
+  </script>
+</body>
+</html>
